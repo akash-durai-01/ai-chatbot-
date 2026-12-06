@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus AI — Agent Workspace</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.22), transparent 40%), radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.18), transparent 40%), #060919;
+      color: #f8fafc;
+      min-height: 100vh;
+      font-size: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }a
+
+    .brand,
+    .page-tabs,
+    .nav-right,
+    .prompt-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #06b6d4, #7c3aed);
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.75);
+    }
+
+    /* Login (Medium Scale) */
+    .login-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .auth-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(124, 58, 237, 0.15);
+      backdrop-filter: blur(14px);
+      padding: 1.85rem;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .auth-card h1 {
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.88rem;
+      margin: 0.35rem 0 1.25rem;
+    }
+
+    .input-group {
+      margin-bottom: 0.9rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
+      color: #cbd5e1;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(8, 13, 31, 0.9);
+      color: #fff;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #06b6d4;
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.8rem 1.2rem;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #7c3aed, #6366f1, #06b6d4);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(99, 102, 241, 0.35);
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .error-text {
+      color: #fb7185;
+      font-size: 0.82rem;
+      margin-bottom: 0.5rem;
+      min-height: 1rem;
+    }
+
+    /* Navbar & Tabs (Big Scale) */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1.15rem 2.8rem;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.22);
+      background: rgba(6, 9, 25, 0.88);
+      backdrop-filter: blur(10px);
+    }
+
+    .navbar h2 {
+      font-size: 1.4rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      padding: 0.55rem 1.2rem;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.38), rgba(6, 182, 212, 0.28));
+      border-color: rgba(6, 182, 212, 0.55);
+    }
+
+    .user-badge {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.42rem 0.9rem;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fda4af;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-outline:hover {
+      background: rgba(251, 113, 133, 0.16);
+      color: #fff;
+    }
+
+    /* Landing Pages & Cards (Big Scale) */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 3.2rem 2.5rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 2.8rem;
+    }
+
+    .hero h1 {
+      font-size: 2.45rem;
+      margin-bottom: 0.65rem;
+      background: linear-gradient(90deg, #fff, #a5f3fc, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: #94a3b8;
+      font-size: 1.1rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .agent-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 18px;
+      padding: 2.1rem;
+      min-height: 245px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .agent-card:hover {
+      transform: translateY(-5px);
+      border-color: #06b6d4;
+      box-shadow: 0 14px 34px rgba(6, 182, 212, 0.18);
+    }
+
+    .tag {
+      align-self: flex-start;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.28rem 0.78rem;
+      border-radius: 99px;
+      margin-bottom: 1rem;
+    }
+
+    .tag.cyan {
+      background: rgba(6, 182, 212, 0.18);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .tag.purple {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    .tag.emerald {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .tag.amber {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .agent-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 0.65rem;
+      color: #f8fafc;
+    }
+
+    .agent-card p {
+      color: #94a3b8;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      margin-bottom: 1.4rem;
+    }
+
+    .card-link {
+      color: #38bdf8;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    /* Workspace Console (Big Scale) */
+    .workspace-box {
+      margin-top: 2.4rem;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(6, 182, 212, 0.48);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      border-radius: 18px;
+      padding: 1.8rem;
+    }
+
+    .workspace-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.1rem;
+    }
+
+    .workspace-header h3 {
+      font-size: 1.25rem;
+    }
+
+    .btn-small {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 0.45rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .chat-output {
+      background: #050814;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1.25rem;
+      min-height: 200px;
+      max-height: 340px;
+      overflow-y: auto;
+      margin-bottom: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .user-msg,
+    .agent-msg {
+      padding: 0.75rem 1.1rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      max-width: 78%;
+      line-height: 1.5;
+    }
+
+    .user-msg {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff;
+    }
+
+    .agent-msg {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      color: #e2e8f0;
+    }
+
+    .prompt-bar input {
+      padding: 0.85rem 1.1rem;
+      font-size: 1.02rem;
+    }
+
+    .prompt-bar .btn-primary {
+      width: auto;
+      padding: 0.85rem 1.8rem;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 1. Login View -->
+  <div id="loginView" class="login-wrapper">
+    <form id="loginForm" class="auth-card">
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <h1>Nexus AI</h1>
+      </div>
+      <p class="subtitle">Sign in to your agent workspace</p>
+      <div class="input-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com" required />
+      </div>
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="4+ characters" required />
+      </div>
+      <p id="errorMsg" class="error-text"></p>
+      <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+  </div>
+
+  <!-- 2. Post-Login Interface (3 Big Landing Pages) -->
+  <div id="appView" class="hidden">
+    <header class="navbar">
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <h2>Nexus AI</h2>
+      </div>
+      <nav class="page-tabs">
+        <button class="tab-btn active" onclick="showPage('homePage', this)">Home</button>
+        <button class="tab-btn" onclick="showPage('agentsPage', this)">Agents</button>
+        <button class="tab-btn" onclick="showPage('tasksPage', this)">Workflows</button>
+      </nav>
+      <div class="nav-right">
+        <span id="userGreeting" class="user-badge">Welcome</span>
+        <button id="logoutBtn" class="btn-outline">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Landing 1: Home -->
+      <section id="homePage" class="landing-page">
+        <div class="hero">
+          <h1>AI Agent Control Center</h1>
+          <p>Choose a destination page above or jump straight into an agent.</p>
+        </div>
+        <div class="card-grid">
+          <div class="agent-card" onclick="openTab('agentsPage')">
+            <div><span class="tag cyan">Landing 02</span>
+              <h3>Agent Hub</h3>
+              <p>Browse specialized AI agents and open the live prompt console.</p>
+            </div>
+            <span class="card-link">Open Agents &rarr;</span>
+          </div>
+          <div class="agent-card" onclick="openTab('tasksPage')">
+            <div><span class="tag purple">Landing 03</span>
+              <h3>Workflows &amp; Tasks</h3>
+              <p>Run multi-step task presets directly inside the agent workspace.</p>
+            </div>
+            <span class="card-link">Open Workflows &rarr;</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Landing 2: Agents -->
+      <section id="agentsPage" class="landing-page hidden">
+        <div class="hero">
+          <h1>Specialized AI Agents</h1>
+          <p>Select an agent to start a prompt session.</p>
+        </div>
+        <div class="card-grid">
+          <div class="agent-card" onclick="launchAgent('Chat & Reasoning Agent')">
+            <div><span class="tag cyan">Core</span>
+              <h3>Chat &amp; Reasoning Agent</h3>
+              <p>Answer questions, summarize notes, and plan ideas.</p>
+            </div>
+            <span class="card-link">Launch Agent &rarr;</span>
+          </div>
+          <div class="agent-card" onclick="launchAgent('Code & Debug Agent')">
+            <div><span class="tag purple">Developer</span>
+              <h3>Code &amp; Debug Agent</h3>
+              <p>Write clean code modules and fix syntax or logic issues.</p>
+            </div>
+            <span class="card-link">Launch Agent &rarr;</span>
+          </div>
+          <div class="agent-card" onclick="launchAgent('Research Agent')">
+            <div><span class="tag emerald">Analysis</span>
+              <h3>Research Agent</h3>
+              <p>Structure topics and compare options clearly.</p>
+            </div>
+            <span class="card-link">Launch Agent &rarr;</span>
+          </div>
+        </div>
+
+        <div id="workspacePanel" class="workspace-box hidden">
+          <div class="workspace-header">
+            <h3 id="activeAgentTitle">Active Agent</h3>
+            <button class="btn-small" onclick="closeWorkspace()">Close</button>
+          </div>
+          <div id="chatOutput" class="chat-output"></div>
+          <form id="promptForm" class="prompt-bar">
+            <input type="text" id="promptInput" placeholder="Enter a prompt for the agent..." required />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Landing 3: Workflows -->
+      <section id="tasksPage" class="landing-page hidden">
+        <div class="hero">
+          <h1>Quick Agent Workflows</h1>
+          <p>Trigger preset tasks directly in the agent console.</p>
+        </div>
+        <div class="card-grid">
+          <div class="agent-card"
+            onclick="runPreset('Code & Debug Agent', 'Review my HTML, CSS, and JS structure for bugs.')">
+            <div><span class="tag amber">Preset 1</span>
+              <h3>Code Review Flow</h3>
+              <p>Inspect code structure and suggest improvements.</p>
+            </div>
+            <span class="card-link">Run Flow &rarr;</span>
+          </div>
+          <div class="agent-card"
+            onclick="runPreset('Research Agent', 'Create a 5-step study plan for data structures.')">
+            <div><span class="tag cyan">Preset 2</span>
+              <h3>Study Plan Flow</h3>
+              <p>Generate a structured learning roadmap.</p>
+            </div>
+            <span class="card-link">Run Flow &rarr;</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const loginView = document.getElementById("loginView"), appView = document.getElementById("appView");
+    let currentAgent = "Chat & Reasoning Agent";
+
+    function initAuth() {
+      const user = localStorage.getItem("ai_agent_user");
+      loginView.classList.toggle("hidden", !!user);
+      appView.classList.toggle("hidden", !user);
+      if (user) document.getElementById("userGreeting").textContent = `Hello, ${user}`;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      const err = document.getElementById("errorMsg");
+      if (pass.length < 4) return (err.textContent = "Password must be at least 4 characters.");
+      err.textContent = "";
+      localStorage.setItem("ai_agent_user", email.split("@")[0]);
+      initAuth();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("ai_agent_user");
+      closeWorkspace();
+      initAuth();
+    });
+
+    function showPage(pageId, btn) {
+      document.querySelectorAll(".landing-page").forEach((p) => p.classList.add("hidden"));
+      document.getElementById(pageId).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function openTab(pageId) {
+      const idx = { homePage: 0, agentsPage: 1, tasksPage: 2 }[pageId];
+      showPage(pageId, document.querySelectorAll(".tab-btn")[idx]);
+    }
+
+    function launchAgent(name) {
+      currentAgent = name;
+      document.getElementById("activeAgentTitle").textContent = `${name} — Active`;
+      document.getElementById("chatOutput").innerHTML = `<p class="agent-msg"><strong>${name}:</strong> Ready to assist. What is your task?</p>`;
+      const panel = document.getElementById("workspacePanel");
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function closeWorkspace() {
+      document.getElementById("workspacePanel").classList.add("hidden");
+    }
+
+    function runPreset(agent, prompt) {
+      openTab("agentsPage");
+      launchAgent(agent);
+      const input = document.getElementById("promptInput");
+      input.value = prompt;
+      input.focus();
+    }
+
+    document.getElementById("promptForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = document.getElementById("promptInput"), out = document.getElementById("chatOutput");
+  const text = input.value.trim();
+  if (!text) return;
+  out.insertAdjacentHTML("beforeend", `<p class="user-msg">${text.replace(/</g, "&lt;")}</p>`);
+  input.value = "";
+  out.scrollTop = out.scrollHeight;
+
+  try {
+    const res = await fetch("http://127.0.0.1:8000/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text })
+    });
+    const data = await res.json();
+    out.insertAdjacentHTML("beforeend", `<p class="agent-msg"><strong>${currentAgent}:</strong> ${data.reply.replace(/</g, "&lt;")}</p>`);
+  } catch (err) {
+    out.insertAdjacentHTML("beforeend", `<p class="agent-msg"><strong>${currentAgent}:</strong> Error: could not reach backend.</p>`);
+  }
+  out.scrollTop = out.scrollHeight;
+});
+
+    initAuth();
+  </script>
+</body>
+
+</html>
